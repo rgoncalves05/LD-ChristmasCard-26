@@ -334,15 +334,25 @@ function showForm(){view='form';const g=current.golden&&NY,old=window.vals||{};
  $('#p').onchange=e=>{const file=e.target.files[0];if(!file)return;const say=k=>$('#pn').textContent=T()[k];const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{photo=i;say('added')};i.onerror=()=>say('bad');i.src=r.result};r.readAsDataURL(file)};
  $('#f').onsubmit=async e=>{e.preventDefault();window.vals={n:$('#n').value.trim(),h:$('#h').value.trim()};track('card_created');await showResult()}}
 
-/* no cartão pessoal de Natal, o nome da pessoa entra no lugar de "Luciana" (a assinatura continua dela) */
-function personalize(b,msg,name){if(NY||!name)return msg;
- if(b[lang].named)return b[lang].named.split('{name}').join(name);
- if(lang==='fr'&&/^[aeiouyhàâéèêîïôù]/i.test(name))msg=msg.split('de Luciana').join('d’Luciana');
- [...(lang==='pt'?[['da Luciana','de Luciana'],['A Luciana','Luciana'],['a Luciana','Luciana']]:[]),['Luciana',name]].forEach(([a,z])=>msg=msg.split(a).join(z));return msg}
+/* no cartão pessoal: o nome do cavalo da pessoa entra no lugar do cavalo da Luciana (sem ele, o nome da pessoa),
+   e o nome da pessoa entra no lugar de "Luciana" (a assinatura continua dela) */
+const GOLD_I={en:['I am your horse.','I am {h}, your horse.'],pt:['Eu sou o seu cavalo.','Eu sou {h}, o seu cavalo.'],de:['Ich bin dein Pferd.','Ich bin {h}, dein Pferd.'],fr:['Je suis ton cheval.','Je suis {h}, ton cheval.'],es:['Soy tu caballo.','Soy {h}, tu caballo.'],it:['Sono il tuo cavallo.','Sono {h}, il tuo cavallo.']};
+function personalize(b,msg,name,horse){
+ const HORSE='\u0001', as=horse||name;
+ if(name){
+  if(b[lang].named){msg=b[lang].named;(C().replace||[]).forEach(([a,z])=>msg=msg.split(a).join(z))}
+ }
+ if(b.golden){if(horse){const [a,z]=GOLD_I[lang];msg=msg.replace(a,()=>z.replace('{h}',()=>horse))}}
+ else if(as)msg=msg.split(b.horse).join(HORSE);
+ if(name){
+  if(lang==='fr'&&/^[aeiouyhàâéèêîïôù]/i.test(name))msg=msg.split('de Luciana').join('d’Luciana');
+  [...(lang==='pt'?[['da Luciana','de Luciana'],['A Luciana','Luciana'],['a Luciana','Luciana']]:[]),['{name}','Luciana'],['Luciana',name]].forEach(([a,z])=>msg=msg.split(a).join(z));
+ }
+ return msg.split(HORSE).join(as)}
 /* imagem gerada no próprio celular */
 function wrap(x,t,w){const out=[];let l='';for(const word of t.split(' ')){const n=l?l+' '+word:word;if(x.measureText(n).width>w&&l){out.push(l);l=word}else l=n}out.push(l);return out}
 function fit(x,t,w,size,style){do{x.font=`${style} ${size}px LD, Georgia, serif`;size-=2}while(x.measureText(t).width>w&&size>20)}
-function render(W,H){const b=current,v=window.vals,{word,msg:base}=ballText(b),msg=personalize(b,base,v.n);
+function render(W,H){const b=current,v=window.vals,{word,msg:base}=ballText(b),msg=personalize(b,base,v.n,v.h);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const k=W/1080, h=H/k; x.scale(k,k);
  const g=x.createRadialGradient(540,h*.42,60,540,h*.42,h*.7);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#ffd9ec');x.fillStyle=g;x.fillRect(0,0,1080,h);if(NY)dawn(x,h);
@@ -365,7 +375,7 @@ function render(W,H){const b=current,v=window.vals,{word,msg:base}=ballText(b),m
  x.fillStyle='#b0126e';y+=40;fit(x,word,900,100,'600');x.fillText(word,540,y);y+=80;
  x.fillStyle='#4a0b31';x.font='italic 500 52px LD, Georgia, serif';lines.forEach(l=>{x.fillText(l,540,y);y+=66});
  x.fillStyle='#a3145f';x.font='500 44px LD, Georgia, serif';x.fillText(T().sign,540,h-(story?150:118));
- x.font='600 30px LD, Georgia, serif';x.fillText('BUTTERFLY METHOD®',540,h-(story?98:76));
+ x.font='600 30px LD, Georgia, serif';x.fillText(NY?'Happy New Year!':'Merry Christmas!',540,h-(story?98:76));
  return c}
 function dawn(x,h){const g=x.createLinearGradient(0,0,0,h);
  [[0,'#fff7fb'],[.45,'#ffe0f0'],[.72,'#f9b8da'],[.86,'#ffc9b0'],[.9,'#ffe2ae'],[.901,'#f3c3dc'],[1,'#fbdcea']].forEach(([a,c])=>g.addColorStop(a,c));x.fillStyle=g;x.fillRect(0,0,1080,h);
