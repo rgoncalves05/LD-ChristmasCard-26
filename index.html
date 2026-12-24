@@ -132,6 +132,10 @@ html.xm #lang{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8
 html.xm #lang button{padding:4px 3px}
 html.xm #lang .flag{width:13px;height:9px;border-radius:1px}
 html.xm #title{margin-top:44px}
+/* capa: bandeiras pequenas e no canto superior direito, como na árvore */
+html.xm #cover>div[role=group]{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;margin:0;padding:1px;gap:0;display:flex;flex-wrap:nowrap;border:1px solid #b0126e88;border-radius:30px}
+html.xm #cover>div[role=group] button{padding:4px 3px;margin:0;border:0;min-width:0;border-radius:30px}
+html.xm #cover>div[role=group] .flag{width:13px;height:9px;border-radius:1px}
 </style></head><body>
 <main id="home">
   <div id="lang" role="group" aria-label="Language"><button data-l="pt">PT</button><button data-l="en">EN</button><button data-l="de">DE</button><button data-l="fr">FR</button><button data-l="es">ES</button><button data-l="it">IT</button></div>
